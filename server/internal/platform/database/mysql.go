@@ -20,3 +20,5 @@ func Open(dsn string) (*sql.DB, error) {
 }
 
 func Ping(ctx context.Context, db *sql.DB) error { return db.PingContext(ctx) }
+
+

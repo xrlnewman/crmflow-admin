@@ -9,10 +9,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/xrlnewman/eduflow-admin/server/internal/config"
-	"github.com/xrlnewman/eduflow-admin/server/internal/platform/cache"
-	"github.com/xrlnewman/eduflow-admin/server/internal/platform/database"
-	"github.com/xrlnewman/eduflow-admin/server/internal/transport/httpapi"
+	"github.com/xrlnewman/crmflow-admin/server/internal/config"
+	"github.com/xrlnewman/crmflow-admin/server/internal/platform/cache"
+	"github.com/xrlnewman/crmflow-admin/server/internal/platform/database"
+	"github.com/xrlnewman/crmflow-admin/server/internal/transport/httpapi"
 )
 
 func main() {
@@ -30,7 +30,7 @@ func main() {
 		} else {
 			deps.DB = db
 			defer db.Close()
-			slog.Info("EduFlow MySQL 已连接")
+			slog.Info("CRMFlow MySQL 已连接")
 		}
 	}
 	redisLocker := cache.NewRedisLocker(cfg.RedisAddr, cfg.RedisDB)
@@ -45,7 +45,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
-		slog.Info("EduFlow API 已启动", "addr", cfg.Addr)
+		slog.Info("CRMFlow API 已启动", "addr", cfg.Addr)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			slog.Error("HTTP 服务异常", "error", err)
 			os.Exit(1)
@@ -56,3 +56,5 @@ func main() {
 	defer shutdownCancel()
 	_ = server.Shutdown(shutdownCtx)
 }
+
+

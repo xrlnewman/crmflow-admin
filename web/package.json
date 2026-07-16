@@ -1,5 +1,5 @@
 {
-  "name": "eduflow-admin-web",
+  "name": "crmflow-admin-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -21,3 +21,4 @@
     "vite": "^6.2.6"
   }
 }
+

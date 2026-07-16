@@ -5,7 +5,7 @@ services:
       dockerfile: deploy/Dockerfile
     environment:
       APP_ADDR: :8080
-      MYSQL_DSN: eduflow:eduflow@tcp(mysql:3306)/eduflow?charset=utf8mb4&parseTime=True&loc=Local
+      MYSQL_DSN: crmflow:crmflow@tcp(mysql:3306)/crmflow?charset=utf8mb4&parseTime=True&loc=Local
       REDIS_ADDR: redis:6379
       JWT_SECRET: ${JWT_SECRET:-local-only-change-me}
       CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:4326,http://127.0.0.1:4326,http://localhost:4330,http://127.0.0.1:4330}"
@@ -19,9 +19,9 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: eduflow
-      MYSQL_USER: eduflow
-      MYSQL_PASSWORD: eduflow
+      MYSQL_DATABASE: crmflow
+      MYSQL_USER: crmflow
+      MYSQL_PASSWORD: crmflow
       MYSQL_ROOT_PASSWORD: root-local-only
     ports:
       - "3306:3306"
@@ -47,3 +47,4 @@ services:
 volumes:
   mysql-data:
   redis-data:
+

@@ -37,3 +37,5 @@ func Parse(secret, tokenString string) (Claims, error) {
 	}
 	return *claims, nil
 }
+
+

@@ -3,11 +3,12 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY server ./server
-RUN CGO_ENABLED=0 go build -trimpath -o /out/eduflow-api ./server/cmd/api
+RUN CGO_ENABLED=0 go build -trimpath -o /out/crmflow-api ./server/cmd/api
 
 FROM alpine:3.22
 RUN adduser -D -u 10001 app
 USER app
-COPY --from=build /out/eduflow-api /eduflow-api
+COPY --from=build /out/crmflow-api /crmflow-api
 EXPOSE 8080
-ENTRYPOINT ["/eduflow-api"]
+ENTRYPOINT ["/crmflow-api"]
+

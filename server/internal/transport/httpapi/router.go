@@ -10,10 +10,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/xrlnewman/eduflow-admin/server/internal/app/education"
-	"github.com/xrlnewman/eduflow-admin/server/internal/config"
-	platformauth "github.com/xrlnewman/eduflow-admin/server/internal/platform/auth"
-	"github.com/xrlnewman/eduflow-admin/server/internal/platform/cache"
+	"github.com/xrlnewman/crmflow-admin/server/internal/app/crm"
+	"github.com/xrlnewman/crmflow-admin/server/internal/config"
+	platformauth "github.com/xrlnewman/crmflow-admin/server/internal/platform/auth"
+	"github.com/xrlnewman/crmflow-admin/server/internal/platform/cache"
 )
 
 type Dependencies struct {
@@ -21,14 +21,18 @@ type Dependencies struct {
 	Redis *cache.RedisLocker
 }
 type Server struct {
-	cfg       config.Config
-	education *education.Service
-	deps      Dependencies
+	cfg  config.Config
+	crm  *crm.Service
+	deps Dependencies
 }
 
 func NewRouter(cfg config.Config) *gin.Engine { return NewRouterWithDeps(cfg, Dependencies{}) }
 func NewRouterWithDeps(cfg config.Config, deps Dependencies) *gin.Engine {
-	s := &Server{cfg: cfg, education: education.NewService(), deps: deps}
+	crmService := crm.NewService()
+	if deps.DB != nil {
+		crmService = crm.NewServiceWithDB(deps.DB)
+	}
+	s := &Server{cfg: cfg, crm: crmService, deps: deps}
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery(), traceMiddleware(), corsMiddleware(cfg.CORSOrigins))
@@ -47,6 +51,15 @@ func NewRouterWithDeps(cfg config.Config, deps Dependencies) *gin.Engine {
 	protected.GET("/tasks", s.tasks)
 	protected.POST("/enrollments", s.enroll)
 	protected.POST("/attendance/:id/mark", s.markAttendance)
+	// CRMFlow 领域别名：保持前端语义清晰，同时复用相同的分页、幂等与鉴权链路。
+	protected.GET("/leads", s.courses)
+	protected.GET("/activities", s.schedules)
+	protected.GET("/activities/:id/events", s.activityEvents)
+	protected.GET("/contacts", s.students)
+	protected.GET("/touchpoints", s.attendance)
+	protected.GET("/followups", s.tasks)
+	protected.POST("/deals", s.enroll)
+	protected.POST("/activities/:id/complete", s.markAttendance)
 	return r
 }
 

@@ -17,3 +17,5 @@ func (l *RedisLocker) Acquire(ctx context.Context, key string, ttl time.Duration
 	return l.Client.SetNX(ctx, key, "1", ttl).Result()
 }
 func (l *RedisLocker) Ping(ctx context.Context) error { return l.Client.Ping(ctx).Err() }
+
+

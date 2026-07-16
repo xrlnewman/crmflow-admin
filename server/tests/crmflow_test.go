@@ -7,11 +7,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/xrlnewman/eduflow-admin/server/internal/config"
-	"github.com/xrlnewman/eduflow-admin/server/internal/transport/httpapi"
+	"github.com/xrlnewman/crmflow-admin/server/internal/config"
+	"github.com/xrlnewman/crmflow-admin/server/internal/transport/httpapi"
 )
 
-func TestEducationRoutesExposePaginatedDemoData(t *testing.T) {
+func TestCRMRoutesExposePaginatedDemoData(t *testing.T) {
 	r := httpapi.NewRouter(config.Config{JWTSecret: "test-secret", CORSOrigins: "*"})
 	login := httptest.NewRecorder()
 	r.ServeHTTP(login, jsonRequest(http.MethodPost, "/api/v1/auth/login", `{"phone":"13900000000","password":"demo123456"}`, ""))
@@ -58,17 +58,24 @@ func TestEducationRoutesExposePaginatedDemoData(t *testing.T) {
 	if envelope.Code != 0 || len(envelope.Data.List) != 2 || envelope.Data.Total != 4 || envelope.Data.PageSize != 2 {
 		t.Fatalf("unexpected courses envelope: %+v", envelope)
 	}
+	crmLeads := httptest.NewRecorder()
+	leadRequest := httptest.NewRequest(http.MethodGet, "/api/v1/leads?page=1&pageSize=2", nil)
+	leadRequest.Header.Set("Authorization", "Bearer "+loginEnvelope.Data.AccessToken)
+	r.ServeHTTP(crmLeads, leadRequest)
+	if crmLeads.Code != http.StatusOK || !bytes.Contains(crmLeads.Body.Bytes(), []byte("星河餐饮集团")) {
+		t.Fatalf("crm leads alias failed: %d %s", crmLeads.Code, crmLeads.Body.String())
+	}
 }
 
-func TestEducationWritesAreIdempotent(t *testing.T) {
+func TestCRMWritesAreIdempotent(t *testing.T) {
 	r := httpapi.NewRouter(config.Config{JWTSecret: "test-secret"})
 	token := loginToken(t, r)
 	first := httptest.NewRecorder()
-	firstRequest := jsonRequest(http.MethodPost, "/api/v1/enrollments", `{"courseId":"course-english"}`, token)
+	firstRequest := jsonRequest(http.MethodPost, "/api/v1/deals", `{"courseId":"lead-001"}`, token)
 	firstRequest.Header.Set("Idempotency-Key", "enroll-demo-1")
 	r.ServeHTTP(first, firstRequest)
 	second := httptest.NewRecorder()
-	secondRequest := jsonRequest(http.MethodPost, "/api/v1/enrollments", `{"courseId":"course-english"}`, token)
+	secondRequest := jsonRequest(http.MethodPost, "/api/v1/deals", `{"courseId":"lead-001"}`, token)
 	secondRequest.Header.Set("Idempotency-Key", "enroll-demo-1")
 	r.ServeHTTP(second, secondRequest)
 	if first.Code != http.StatusCreated || second.Code != http.StatusOK {
@@ -81,6 +88,20 @@ func TestEducationWritesAreIdempotent(t *testing.T) {
 	_ = json.Unmarshal(second.Body.Bytes(), &two)
 	if one.Data["id"] != two.Data["id"] {
 		t.Fatalf("idempotent result changed: %v / %v", one.Data, two.Data)
+	}
+	activity := httptest.NewRecorder()
+	activityRequest := jsonRequest(http.MethodPost, "/api/v1/activities/activity-1/complete", `{"status":"已签到"}`, token)
+	activityRequest.Header.Set("Idempotency-Key", "activity-demo-1")
+	r.ServeHTTP(activity, activityRequest)
+	if activity.Code != http.StatusCreated {
+		t.Fatalf("activity status = %d, body = %s", activity.Code, activity.Body.String())
+	}
+	events := httptest.NewRecorder()
+	eventsRequest := httptest.NewRequest(http.MethodGet, "/api/v1/activities/activity-1/events", nil)
+	eventsRequest.Header.Set("Authorization", "Bearer "+token)
+	r.ServeHTTP(events, eventsRequest)
+	if events.Code != http.StatusOK || !bytes.Contains(events.Body.Bytes(), []byte("已完成")) {
+		t.Fatalf("activity events missing: %d %s", events.Code, events.Body.String())
 	}
 }
 
