@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/xrlnewman/crmflow-admin/server/internal/app/crm"
@@ -95,6 +96,10 @@ func (s *Server) tasks(c *gin.Context) {
 	s.envelope(c, http.StatusOK, "ok", value)
 }
 func (s *Server) enroll(c *gin.Context) {
+	if strings.TrimSpace(c.GetHeader("Idempotency-Key")) == "" {
+		s.envelope(c, http.StatusBadRequest, "确认成交必须携带 Idempotency-Key", nil)
+		return
+	}
 	var in struct {
 		CourseID string `json:"courseId"`
 	}
@@ -120,6 +125,10 @@ func (s *Server) enroll(c *gin.Context) {
 	s.envelope(c, status, "ok", value)
 }
 func (s *Server) markAttendance(c *gin.Context) {
+	if strings.TrimSpace(c.GetHeader("Idempotency-Key")) == "" {
+		s.envelope(c, http.StatusBadRequest, "完成活动必须携带 Idempotency-Key", nil)
+		return
+	}
 	var in struct {
 		Status string `json:"status"`
 	}
