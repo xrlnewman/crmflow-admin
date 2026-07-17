@@ -1,13 +1,13 @@
 # CRMFlow 客户关系管理后台
 
-CRMFlow 是免费、开源、可自部署的客户关系管理系统，面向销售团队覆盖线索、商机、联系人、活动、跟进和成交闭环。
+CRMFlow 是客户关系管理系统，面向销售团队覆盖线索、商机、联系人、活动、跟进和成交状态。
 
 ## 关联仓库
 
 - [CRMFlow 移动端](https://github.com/xrlnewman/crmflow-miniapp)
 - [许汝林个人博客项目页](https://field-notes-2fi.pages.dev/projects/crmflow-platform/)
 
-## 完整闭环
+## 销售流程
 
 1. 创建/导入线索，进入商机管道；
 2. 绑定联系人并安排电话、演示、现场拜访等活动；
